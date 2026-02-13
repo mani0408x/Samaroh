@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samaroh Backend Test</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; background: #f4f4f4; }
+        .card { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h2 { margin-top: 0; color: #333; }
+        button { background: #d32f2f; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #b71c1c; }
+        pre { background: #eee; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 13px; }
+        .status { font-weight: bold; margin-bottom: 10px; display: block;}
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Samaroh Backend Verifier 🚀</h1>
+    <p>Use this dashboard to test the API endpoints directly.</p>
+
+    <div class="card">
+        <h2>1. System Status</h2>
+        <button onclick="checkHealth()">Check Health</button>
+        <pre id="health-result">Click to check...</pre>
+    </div>
+
+    <div class="card">
+        <h2>2. Lock A Slot (Redis)</h2>
+        <p>Simulates a user locking a venue slot.</p>
+        <button onclick="lockSlot()">Lock Venue 1 - Morning</button>
+        <pre id="lock-result">Waiting...</pre>
+    </div>
+
+    <div class="card">
+        <h2>3. Check Availability</h2>
+        <p>Checks if the slot is locked.</p>
+        <button onclick="checkSlot()">Check Venue 1</button>
+        <pre id="check-result">Waiting...</pre>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+
+        async function checkHealth() {
+            try {
+                const res = await fetch(API_URL + '/');
+                const text = await res.text();
+                document.getElementById('health-result').innerText = '✅ ' + text;
+            } catch (err) {
+                document.getElementById('health-result').innerText = '❌ Error: ' + err.message;
+            }
+        }
+
+        async function lockSlot() {
+            try {
+                const res = await fetch(API_URL + '/api/bookings/lock-slot', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        venueId: 'venue_001',
+                        date: '2024-12-01',
+                        slotType: 'Morning',
+                        userId: 'test_user_1'
+                    })
+                });
+                const data = await res.json();
+                document.getElementById('lock-result').innerText = JSON.stringify(data, null, 2);
+            } catch (err) {
+                document.getElementById('lock-result').innerText = '❌ Error: ' + err.message;
+            }
+        }
+
+        async function checkSlot() {
+            try {
+                const url = new URL(API_URL + '/api/bookings/check-slot');
+                url.search = new URLSearchParams({
+                    venueId: 'venue_001',
+                    date: '2024-12-01',
+                    slotType: 'Morning'
+                });
+                
+                const res = await fetch(url);
+                const data = await res.json();
+                document.getElementById('check-result').innerText = JSON.stringify(data, null, 2);
+            } catch (err) {
+                document.getElementById('check-result').innerText = '❌ Error: ' + err.message;
+            }
+        }
+    </script>
+</body>
+</html>

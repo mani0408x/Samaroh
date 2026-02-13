@@ -1,0 +1,11 @@
+{
+    "name": "samaroh-root",
+    "version": "1.0.0",
+    "description": "Root package.json for Samaroh Project",
+    "scripts": {
+        "install-backend": "cd backend && npm install",
+        "dev": "cd backend && npm run dev",
+        "start": "cd backend && npm start"
+    },
+    "devDependencies": {}
+}
